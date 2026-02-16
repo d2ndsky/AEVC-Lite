@@ -1,0 +1,25 @@
+# .NET Core
+Environment.GetFolderPath(Environment.SpecialFolder.Desktop)
+[Bb]in/
+[Oo]bj/
+[Tt]est[Rr]esults/
+*.user
+*.userosscache
+*.sln.doccache
+
+# Visual Studio
+.vs/
+.vscode/
+
+# Build artifacts
+InstallerOutput/
+bin/
+obj/
+
+# Large assets (Downloads)
+piper/
+model/
+
+# Logs
+*.log
+*.txt

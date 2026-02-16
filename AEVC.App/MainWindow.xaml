@@ -1,0 +1,231 @@
+﻿<Window x:Class="AEVC.App.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:local="clr-namespace:AEVC.App"
+    xmlns:converters="clr-namespace:AEVC.App.Converters" mc:Ignorable="d" Title="{Binding AppVersion, StringFormat='&#198;rakon Voice Commander {0}'}" Height="750" Width="1000" Background="#020202" Foreground="#EEEEEE" Icon="Resources/aevc_icon.png">
+
+    <Window.Resources>
+        <converters:NullToVisibilityConverter x:Key="NullToVisibilityConverter"/>
+        <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter"/>
+    </Window.Resources>
+
+    <Grid Margin="20,20,20,10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="340"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Left Panel: Command List -->
+        <Border Grid.Column="0" Background="#0A0A0A" CornerRadius="12" Padding="15" BorderBrush="#222" BorderThickness="1">
+            <DockPanel>
+                <!-- Header Branding -->
+                <StackPanel DockPanel.Dock="Top" Margin="0,0,0,20">
+                    <TextBlock Text="&#198;VC" Foreground="White" FontSize="48" FontWeight="Black" HorizontalAlignment="Left" Margin="0,-10,0,-5">
+                        <TextBlock.Effect>
+                            <DropShadowEffect BlurRadius="15" Color="#00D2FF" ShadowDepth="0" Opacity="0.6"/>
+                        </TextBlock.Effect>
+                    </TextBlock>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#198;RAKON VOICE COMMANDER" Foreground="#00D2FF" FontSize="11" FontWeight="Bold"/>
+                        <Border Background="#333" CornerRadius="4" Padding="4,1" Margin="10,0,0,0" Visibility="{Binding IsLiteMode, Converter={StaticResource BooleanToVisibilityConverter}}">
+                            <TextBlock Text="LITE" Foreground="Gold" FontSize="8" FontWeight="Bold"/>
+                        </Border>
+                    </StackPanel>
+                    <TextBlock Text="{Binding ListeningStatus}" Foreground="Gold" FontSize="12" FontWeight="Bold" Margin="0,10,0,0"/>
+                    <Separator Background="#1A1A1A" Height="1" Margin="0,15,0,0"/>
+                </StackPanel>
+
+                <!-- Global Action Buttons -->
+                <StackPanel DockPanel.Dock="Bottom" Margin="0,15,0,0">
+                    <Button Content="⚙️ CONFIGURACIÓN" Click="Settings_Click" Padding="10" Background="#111" Foreground="#888" BorderBrush="#222" Margin="0,0,0,10"/>
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Button Content="IMPORTAR" Click="Import_Click" Background="#0C0C0C" Foreground="#555" BorderBrush="#222" Margin="0,0,5,0" Padding="8"/>
+                        <Button Grid.Column="1" Content="EXPORTAR" Click="Export_Click" Background="#0C0C0C" Foreground="#555" BorderBrush="#222" Margin="5,0,0,0" Padding="8"/>
+                    </Grid>
+                </StackPanel>
+
+                <!-- Command List -->
+                <DockPanel>
+                    <Button DockPanel.Dock="Top" Content="+ NUEVO COMANDO" Padding="12" Background="#0C0C0C" Foreground="#00D2FF" BorderBrush="#00D2FF" BorderThickness="1" Click="Add_Click" FontWeight="Bold" Margin="0,0,0,10"/>
+
+                    <ListBox ItemsSource="{Binding Commands}" SelectedItem="{Binding SelectedCommand}" Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Border BorderBrush="#1A1A1A" BorderThickness="0,0,0,1" Padding="10">
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding TriggerPhrase}" Foreground="White" FontWeight="Bold" FontSize="14"/>
+                                        <TextBlock Text="{Binding ActionType}" Foreground="#555" FontSize="11"/>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                        <ListBox.ItemContainerStyle>
+                            <Style TargetType="ListBoxItem">
+                                <Setter Property="Padding" Value="0"/>
+                                <Setter Property="Background" Value="Transparent"/>
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="ListBoxItem">
+                                            <Border Name="Border" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
+                                                <ContentPresenter />
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsSelected" Value="True">
+                                                    <Setter TargetName="Border" Property="Background" Value="#111"/>
+                                                    <Setter TargetName="Border" Property="BorderBrush" Value="#00D2FF"/>
+                                                    <Setter TargetName="Border" Property="BorderThickness" Value="2,0,0,0"/>
+                                                </Trigger>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="Border" Property="Background" Value="#0F0F0F"/>
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </ListBox.ItemContainerStyle>
+                    </ListBox>
+                </DockPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- Right Panel: Command Editor -->
+        <Border Grid.Column="1" Margin="20,0,0,0" Background="#0A0A0A" CornerRadius="12" Padding="25" BorderBrush="#222" BorderThickness="1">
+            <Grid Visibility="{Binding SelectedCommand, Converter={StaticResource NullToVisibilityConverter}}">
+                <DockPanel>
+                    <!-- Command Detail Header -->
+                    <StackPanel DockPanel.Dock="Top" Margin="0,0,0,25">
+                        <TextBlock Text="EDICIÓN DE COMANDO" Foreground="#444" FontSize="10" FontWeight="Bold" Margin="0,0,0,15"/>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="2*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Margin="0,0,10,0">
+                                <TextBlock Text="FRASE DE ACTIVACIÓN" Foreground="#888" FontSize="11" Margin="0,0,0,5"/>
+                                <TextBox Text="{Binding SelectedCommand.TriggerPhrase, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource ModernTextBox}" FontSize="18" FontWeight="Bold"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1">
+                                <TextBlock Text="PROCESO OBJETIVO" Foreground="#888" FontSize="11" Margin="0,0,0,5"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <ComboBox IsEditable="True" Text="{Binding SelectedCommand.TargetProcessName, UpdateSourceTrigger=PropertyChanged}" ItemsSource="{Binding InstalledApps}" DisplayMemberPath="Name" SelectedValuePath="ExeName" Style="{StaticResource {x:Type ComboBox}}"/>
+                                    <Button Grid.Column="1" Content="📁" Click="BrowseCommandProcess_Click" Width="30" Margin="5,0,0,0" Background="#151515" BorderBrush="#333" Foreground="#00D2FF"/>
+                                </Grid>
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+
+                    <!-- Save/Delete Actions -->
+                    <Grid DockPanel.Dock="Bottom" Margin="0,20,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <Button Content="GUARDAR CAMBIOS" Click="Save_Click" Padding="15" Background="#00D2FF" Foreground="Black" FontWeight="Bold" BorderThickness="0"/>
+                        <Button Grid.Column="1" Content="ELIMINAR" Click="Delete_Click" Padding="15,0" Margin="10,0,0,0" Background="#200" Foreground="Red" BorderBrush="#400"/>
+                    </Grid>
+
+                    <!-- Editor Content -->
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel Margin="0,0,30,0">
+                            <!-- Action Selection -->
+                            <TextBlock Text="TIPO DE ACCIÓN" Foreground="#888" FontSize="11" Margin="0,0,0,10"/>
+                            <UniformGrid Columns="3" Margin="0,0,0,25">
+                                <RadioButton Content="Macro" IsChecked="{Binding IsMacroMode}" GroupName="ActionModes" Style="{StaticResource ModernToggle}" Padding="10"/>
+                                <RadioButton Content="Script PS" IsChecked="{Binding IsPsMode}" GroupName="ActionModes" Style="{StaticResource ModernToggle}" Padding="10"/>
+                                <RadioButton Content="Abrir App" IsChecked="{Binding IsAppMode}" GroupName="ActionModes" Style="{StaticResource ModernToggle}" Padding="10"/>
+                            </UniformGrid>
+
+                            <!-- Dynamic Panels -->
+                            <Grid>
+                                <!-- Macro Panel -->
+                                <StackPanel Visibility="{Binding IsMacroMode, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                    <TextBlock Text="SECUENCIA DE TECLAS" Foreground="#888" FontSize="11" Margin="0,0,0,5"/>
+                                    <Grid>
+                                        <TextBox Text="{Binding SelectedCommand.KeySequenceString}" Style="{StaticResource ModernTextBox}" IsReadOnly="True" Background="#050505"/>
+                                        <Button Content="{Binding RecordButtonText}" HorizontalAlignment="Right" Click="Record_Click" Width="100" Margin="5" Background="#111" BorderBrush="#333"/>
+                                    </Grid>
+                                </StackPanel>
+
+                                <!-- PowerShell Panel -->
+                                <StackPanel Visibility="{Binding IsPsMode, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                    <TextBlock Text="SCRIPT POWERSHELL" Foreground="#888" FontSize="11" Margin="0,0,0,5"/>
+                                    <Border Visibility="{Binding LiteRestrictedVisibility}">
+                                        <TextBox Text="{Binding SelectedCommand.PsScript, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource ModernTextBox}" Height="150" AcceptsReturn="True" VerticalContentAlignment="Top" FontFamily="Consolas"/>
+                                    </Border>
+                                    <Border Background="#201010" Padding="15" CornerRadius="4" Visibility="{Binding IsLiteMode, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                        <TextBlock Text="⚠ FUNCIÓN PRO: La ejecución de scripts requiere la versión completa." Foreground="OrangeRed" HorizontalAlignment="Center" FontWeight="Bold" FontSize="10" TextWrapping="Wrap"/>
+                                    </Border>
+                                </StackPanel>
+
+                                <!-- App Panel -->
+                                <StackPanel Visibility="{Binding IsAppMode, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                    <TextBlock Text="RUTA DE APLICACIÓN" Foreground="#888" FontSize="11" Margin="0,0,0,5"/>
+                                    <Border Visibility="{Binding LiteRestrictedVisibility}" AllowDrop="True" DragOver="AppPanel_DragOver" Drop="AppPanel_Drop" Background="#0F0F0F" BorderBrush="#333" BorderThickness="1" CornerRadius="4" Padding="15">
+                                        <StackPanel>
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <ComboBox IsEditable="True" Text="{Binding SelectedCommand.AppPath, UpdateSourceTrigger=PropertyChanged}" ItemsSource="{Binding InstalledApps}" DisplayMemberPath="Name" SelectedValuePath="FullPath" Style="{StaticResource {x:Type ComboBox}}"/>
+                                                <Button Grid.Column="1" Content="📁" Click="BrowseApp_Click" Width="30" Margin="5,0,0,0" Background="#151515" BorderBrush="#333" Foreground="#00D2FF"/>
+                                            </Grid>
+                                            <TextBlock Text="O suelta un archivo .exe aquí" Foreground="#444" FontSize="9" HorizontalAlignment="Center" Margin="0,10,0,0"/>
+                                        </StackPanel>
+                                    </Border>
+                                    <Border Background="#201010" Padding="15" CornerRadius="4" Visibility="{Binding IsLiteMode, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                        <TextBlock Text="⚠ FUNCIÓN PRO: Abrir aplicaciones requiere la versión completa." Foreground="OrangeRed" HorizontalAlignment="Center" FontWeight="Bold" FontSize="10" TextWrapping="Wrap"/>
+                                    </Border>
+                                </StackPanel>
+                            </Grid>
+
+                            <Separator Background="#1A1A1A" Margin="0,25"/>
+
+                            <!-- Response -->
+                            <TextBlock Text="RESPUESTA DE VOZ (Opcional)" Foreground="#888" FontSize="11" Margin="0,0,0,5"/>
+                            <TextBox Text="{Binding SelectedCommand.FeedbackText}" Style="{StaticResource ModernTextBox}"/>
+                        </StackPanel>
+                    </ScrollViewer>
+                </DockPanel>
+            </Grid>
+        </Border>
+
+        <!-- Dedicated Status Bar (Row 1) -->
+        <Border Grid.Row="1" Grid.ColumnSpan="2" Margin="0,10,0,0" Padding="10,5" Background="#050505" BorderBrush="#1A1A1A" BorderThickness="0,1,0,0">
+            <DockPanel>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Ellipse Width="8" Height="8" Fill="#00D2FF" Margin="0,0,10,0">
+                        <Ellipse.Style>
+                            <Style TargetType="Ellipse">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsMutedUI}" Value="True">
+                                        <Setter Property="Fill" Value="Gray"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Ellipse.Style>
+                    </Ellipse>
+                    <TextBlock Text="{Binding HearingText}" Foreground="#555" FontSize="11" VerticalAlignment="Center"/>
+                </StackPanel>
+                <TextBlock Text="&#198;RAKON VOICE COMMANDER v1.1" Foreground="#222" FontSize="10" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+            </DockPanel>
+        </Border>
+    </Grid>
+</Window>
